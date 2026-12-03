@@ -15,10 +15,14 @@
     </div>
     <hr style="margin: 30px 0; border: 0; border-top: 1px solid #ccc;">
     <h3>Регистрация на мероприятие</h3>
-    {% if request.GET.success %}
-        <div style="background: #d4edda; color: #155724; padding: 15px; border-radius: 5px; margin-bottom: 20px; border: 1px solid #c3e6cb;">
-            Спасибо! Ваша заявка принята. Проверьте письмо (в терминале).
-        </div>
+    {% if messages %}
+        <ul class="messages" style="list-style: none; padding: 0;">
+            {% for message in messages %}
+                <li style="background: #d4edda; color: #155724; padding: 15px; border-radius: 5px; margin-bottom: 20px; border: 1px solid #c3e6cb;">
+                    {{ message }}
+                </li>
+            {% endfor %}
+        </ul>
     {% endif %}
     <form method="post" style="max-width: 500px;">
         {% csrf_token %}

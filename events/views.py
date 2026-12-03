@@ -12,25 +12,28 @@ def event_list(request):
     return render(request, 'event_list.html', {'events': events})
 
 def event_detail(request, pk):
-    event = get_object_or_404(Event, pk=pk, is_published=True)
+    event = get_object_or_404(Event, pk=pk, is_published=True, date__gte=timezone.now())
     if request.method == 'POST':
-        form = RegistrationForm(request.POST)
+        form = RegistrationForm(request.POST, event=event)
         if form.is_valid():
-            email = form.cleaned_data['email']
-            if Registration.objects.filter(event=event, email=email).exists():
-                form.add_error('email', 'Вы уже зарегистрированы на это мероприятие.')
+            if event.capacity and event.registrations.count() >= event.capacity:
+                form.add_error(None, 'К сожалению, все места на это мероприятие уже заняты.')
             else:
                 registration = form.save(commit=False)
                 registration.event = event
                 registration.save()
-                send_mail(
-                    subject=f'Подтверждение регистрации: {event.title}',
-                    message=f'Привет, {registration.name}!\n\nВаша заявка на мероприятие "{event.title}" на {event.date} принята. Статус: Новая.',
-                    from_email='noreply@eventhub.com',
-                    recipient_list=[registration.email],
-                    fail_silently=False,
-                )
-                return redirect(f'/events/{event.id}/?success=1')
+                try:
+                    send_mail(
+                        subject=f'Подтверждение регистрации: {event.title}',
+                        message=f'Привет, {registration.name}!\n\nВаша заявка на мероприятие "{event.title}" на {event.date} принята. Статус: Новая.',
+                        from_email='noreply@eventhub.com',
+                        recipient_list=[registration.email],
+                        fail_silently=False,
+                    )
+                except Exception as e:
+                    logger.error(f'Ошибка отправки письма на {registration.email}: {e}')
+                messages.success(request, 'Спасибо! Ваша заявка принята. Проверьте почту.')
+                return redirect('event_detail', pk=event.id)
     else:
-        form = RegistrationForm()
+        form = RegistrationForm(event=event)  
     return render(request, 'event_details.html', {'event': event, 'form': form})
