@@ -2,35 +2,57 @@ from django.shortcuts import render, get_object_or_404, redirect
 from django.core.mail import send_mail
 from django.utils import timezone
 from .models import Event, Registration
-from .forms import RegistrationForm
+from .forms import RegistrationForm, ContactForm
+from django.contrib import messages
 
 # Create your views here.
-from .models import Event
+
+def home(request):
+    events = Event.objects.filter(is_published=True, date__gte=timezone.now()).order_by('date')[:3]
+    return render(request, 'home.html', {'events': events})
 
 def event_list(request):
     events = Event.objects.filter(is_published=True, date__gte=timezone.now()).order_by('date')
     return render(request, 'event_list.html', {'events': events})
 
 def event_detail(request, pk):
-    event = get_object_or_404(Event, pk=pk, is_published=True)
+    event = get_object_or_404(Event, pk=pk, is_published=True, date__gte=timezone.now())
     if request.method == 'POST':
-        form = RegistrationForm(request.POST)
+        form = RegistrationForm(request.POST, event=event)
         if form.is_valid():
-            email = form.cleaned_data['email']
-            if Registration.objects.filter(event=event, email=email).exists():
-                form.add_error('email', 'Вы уже зарегистрированы на это мероприятие.')
+            if event.capacity and event.registrations.count() >= event.capacity:
+                form.add_error(None, 'К сожалению, все места на это мероприятие уже заняты.')
             else:
                 registration = form.save(commit=False)
                 registration.event = event
                 registration.save()
-                send_mail(
-                    subject=f'Подтверждение регистрации: {event.title}',
-                    message=f'Привет, {registration.name}!\n\nВаша заявка на мероприятие "{event.title}" на {event.date} принята. Статус: Новая.',
-                    from_email='noreply@eventhub.com',
-                    recipient_list=[registration.email],
-                    fail_silently=False,
-                )
-                return redirect(f'/events/{event.id}/?success=1')
+                try:
+                    send_mail(
+                        subject=f'Подтверждение регистрации: {event.title}',
+                        message=f'Привет, {registration.name}!\n\nВаша заявка на мероприятие "{event.title}" на {event.date} принята. Статус: Новая.',
+                        from_email='noreply@eventhub.com',
+                        recipient_list=[registration.email],
+                        fail_silently=False,
+                    )
+                except Exception as e:
+                    logger.error(f'Ошибка отправки письма на {registration.email}: {e}')
+                messages.success(request, 'Спасибо! Ваша заявка принята. Проверьте почту.')
+                return redirect('event_detail', pk=event.id)
     else:
-        form = RegistrationForm()
-    return render(request, 'event_details.html', {'event': event, 'form': form})
+        form = RegistrationForm(event=event)  
+    return render(request, 'event_detail.html', {'event': event, 'form': form})
+
+def contacts(request):
+    if request.method == 'POST':
+        form = ContactForm(request.POST)
+        if form.is_valid():
+            form.save() # Просто сохраняем сообщение в БД
+            messages.success(request, 'Спасибо! Ваше сообщение отправлено. Мы свяжемся с вами.')
+            return redirect('contacts')
+    else:
+        form = ContactForm()
+    
+    return render(request, 'contacts.html', {'form': form})
+
+def about(request):
+    return render(request, 'about.html')

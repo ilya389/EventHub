@@ -21,9 +21,12 @@ from django.conf.urls.static import static
 from events import views as event_views
 
 urlpatterns = [
+    path('', event_views.home, name='home'),
     path('admin/', admin.site.urls),
     path('events/', event_views.event_list, name='event_list'),
-    path('events/<int:pk>/', event_views.event_detail, name='event_details'),
+    path('events/<int:pk>/', event_views.event_detail, name='event_detail'),
+    path('about/', event_views.about, name='about'),
+    path('contacts/', event_views.contacts, name='contacts'),
 ]
 
 if settings.DEBUG:
