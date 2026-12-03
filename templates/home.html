@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    <h2>Ближайшие мероприятия</h2>
+
+    {% for event in events %}
+        <div class="event-card">
+            {% if event.image %}
+                <img src="{{ event.image.url }}" alt="{{ event.title }}">
+            {% endif %}
+
+            <h3>{{ event.title }}</h3>
+            <p><strong>Дата:</strong> {{ event.date }}</p>
+            <p><strong>Место:</strong> {{ event.location }}</p>
+            <p>{{ event.short_description }}</p>
+            <a href="{% url 'event_detail' event.id %}">Подробнее</a>
+        </div>
+    {% empty %}
+        <p>Пока нет предстоящих мероприятий.</p>
+    {% endfor %}
+
+    <p style="margin-top: 20px;">
+        <a href="/events/">Посмотреть все мероприятия &rarr;</a>
+    </p>
+{% endblock %}

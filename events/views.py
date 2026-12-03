@@ -2,9 +2,14 @@ from django.shortcuts import render, get_object_or_404, redirect
 from django.core.mail import send_mail
 from django.utils import timezone
 from .models import Event, Registration
-from .forms import RegistrationForm
+from .forms import RegistrationForm, ContactForm
+from django.contrib import messages
 
 # Create your views here.
+
+def home(request):
+    events = Event.objects.filter(is_published=True, date__gte=timezone.now()).order_by('date')[:3]
+    return render(request, 'home.html', {'events': events})
 
 def event_list(request):
     events = Event.objects.filter(is_published=True, date__gte=timezone.now()).order_by('date')
@@ -36,3 +41,18 @@ def event_detail(request, pk):
     else:
         form = RegistrationForm(event=event)  
     return render(request, 'event_detail.html', {'event': event, 'form': form})
+
+def contacts(request):
+    if request.method == 'POST':
+        form = ContactForm(request.POST)
+        if form.is_valid():
+            form.save() # Просто сохраняем сообщение в БД
+            messages.success(request, 'Спасибо! Ваше сообщение отправлено. Мы свяжемся с вами.')
+            return redirect('contacts')
+    else:
+        form = ContactForm()
+    
+    return render(request, 'contacts.html', {'form': form})
+
+def about(request):
+    return render(request, 'about.html')

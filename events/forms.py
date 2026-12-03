@@ -1,5 +1,6 @@
 from django import forms
 from .models import Registration
+from .models import ContactMessage
 
 class RegistrationForm(forms.ModelForm):
     class Meta:
@@ -11,6 +12,7 @@ class RegistrationForm(forms.ModelForm):
             'phone': 'Телефон',
             'comment': 'Комментарий',
         }
+        
         
     def __init__(self, *args, event=None, **kwargs):
         self.event = event
@@ -25,3 +27,13 @@ class RegistrationForm(forms.ModelForm):
             if self.event and Registration.objects.filter(event=self.event, email=email).exists():
                 raise forms.ValidationError('Вы уже зарегистрированы на это мероприятие.')
         return email
+    
+class ContactForm(forms.ModelForm):
+    class Meta:
+        model = ContactMessage
+        fields = ['name', 'email', 'message']
+        labels = {
+            'name': 'Ваше имя',
+            'email': 'Email',
+            'message': 'Сообщение',
+        }
