@@ -26,6 +26,13 @@
     {% endif %}
     <form method="post" style="max-width: 500px;">
         {% csrf_token %}
+        {% if form.non_field_errors %}
+            <div style="background: #f8d7da; color: #721c24; padding: 15px; border-radius: 5px; margin-bottom: 20px; border: 1px solid #f5c6cb;">
+                {% for error in form.non_field_errors %}
+                    {{ error }}
+                {% endfor %}
+            </div>
+        {% endif %}
         {% for field in form %}
             <div style="margin-bottom: 15px;">
                 <label style="font-weight: bold; display: block; margin-bottom: 5px;">{{ field.label }}:</label>

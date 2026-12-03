@@ -36,4 +36,4 @@ def event_detail(request, pk):
                 return redirect('event_detail', pk=event.id)
     else:
         form = RegistrationForm(event=event)  
-    return render(request, 'event_details.html', {'event': event, 'form': form})
+    return render(request, 'event_detail.html', {'event': event, 'form': form})
