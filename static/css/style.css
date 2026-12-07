@@ -113,6 +113,15 @@ footer {
     margin-top: 30px;
 }
 
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+    outline: 3px solid #ffd700; 
+    outline-offset: 3px;
+    border-radius: 4px;
+}
+
 @media (max-width: 600px) {
     main {
         margin: 15px;
