@@ -23,7 +23,7 @@ def event_detail(request, pk):
     if request.method == 'POST':
         form = RegistrationForm(request.POST, event=event)
         if form.is_valid():
-            if event.capacity and event.registrations.count() >= event.capacity:
+            if event.capacity and event.registrations.exclude(status='canceled').count() >= event.capacity:
                 form.add_error(None, 'К сожалению, все места на это мероприятие уже заняты.')
             else:
                 registration = form.save(commit=False)
