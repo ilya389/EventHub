@@ -35,7 +35,7 @@
         {% endif %}
         {% for field in form %}
             <div style="margin-bottom: 15px;">
-                <label style="font-weight: bold; display: block; margin-bottom: 5px;">{{ field.label }}:</label>
+                <label for="{{ field.id_for_label }}" style="font-weight: bold; display: block; margin-bottom: 5px;">{{ field.label }}:</label>
                 {{ field }}
                 {% if field.errors %}
                     <div style="color: red; font-size: 0.9em; margin-top: 5px;">

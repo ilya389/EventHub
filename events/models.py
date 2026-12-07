@@ -1,5 +1,5 @@
 from django.db import models
-
+import uuid
 class Event(models.Model):
     title = models.CharField(max_length=200)
     short_description = models.TextField()
@@ -35,6 +35,7 @@ class Registration(models.Model):
         ('canceled', 'Отменена'),
     ]
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='new')
+    token = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

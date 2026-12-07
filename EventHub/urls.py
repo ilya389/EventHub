@@ -27,6 +27,7 @@ urlpatterns = [
     path('events/<int:pk>/', event_views.event_detail, name='event_detail'),
     path('about/', event_views.about, name='about'),
     path('contacts/', event_views.contacts, name='contacts'),
+    path('events/confirm/<uuid:token>/', event_views.confirm_registration, name='confirm_registration'),
 ]
 
 if settings.DEBUG:
