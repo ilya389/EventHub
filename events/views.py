@@ -27,10 +27,11 @@ def event_detail(request, pk):
                 registration = form.save(commit=False)
                 registration.event = event
                 registration.save()
+                confirm_url = request.build_absolute_uri(reverse('confirm_registration', args=[registration.token]))
                 try:
                     send_mail(
                         subject=f'Подтверждение регистрации: {event.title}',
-                        message=f'Привет, {registration.name}!\n\nВаша заявка на мероприятие "{event.title}" на {event.date} принята. Статус: Новая.',
+                        message=f'Привет, {registration.name}!\n\nВы подали заявку на "{event.title}".\nЧтобы подтвердить участие, перейдите по ссылке:\n{confirm_url}\n\nЕсли вы не подавали заявку, просто проигнорируйте это письмо.',
                         from_email='noreply@eventhub.com',
                         recipient_list=[registration.email],
                         fail_silently=False,
