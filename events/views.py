@@ -4,6 +4,7 @@ from django.utils import timezone
 from .models import Event, Registration
 from .forms import RegistrationForm, ContactForm
 from django.contrib import messages
+from django.urls import reverse
 
 # Create your views here.
 
@@ -46,7 +47,7 @@ def contacts(request):
     if request.method == 'POST':
         form = ContactForm(request.POST)
         if form.is_valid():
-            form.save() # Просто сохраняем сообщение в БД
+            form.save()
             messages.success(request, 'Спасибо! Ваше сообщение отправлено. Мы свяжемся с вами.')
             return redirect('contacts')
     else:
@@ -56,3 +57,10 @@ def contacts(request):
 
 def about(request):
     return render(request, 'about.html')
+
+def confirm_registration(request, token):
+    registration = get_object_or_404(Registration, token=token)
+    registration.status = 'confirmed'
+    registration.save()
+    messages.success(request, 'Ваша регистрация успешно подтверждена! Ждем вас на мероприятии.')
+    return redirect('event_detail', pk=registration.event.id)
