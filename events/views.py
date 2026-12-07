@@ -5,8 +5,10 @@ from .models import Event, Registration
 from .forms import RegistrationForm, ContactForm
 from django.contrib import messages
 from django.urls import reverse
+import logging
 
 # Create your views here.
+logger = logging.getLogger(__name__)
 
 def home(request):
     events = Event.objects.filter(is_published=True, date__gte=timezone.now()).order_by('date')[:3]
