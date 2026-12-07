@@ -120,7 +120,7 @@ footer {
     }
     
     nav {
-        flex-direction: column; /* Ссылки в столбик */
+        flex-direction: column;
         gap: 10px;
     }
     
